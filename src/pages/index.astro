@@ -1,0 +1,310 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Spin THR Lebaran — Setup">
+  <div class="container">
+
+    <!-- Header -->
+    <div style="text-align:center; margin: 1.5rem 0 2rem;">
+      <div class="crescent">🌙</div>
+      <h1 class="page-title" style="margin-top:0.5rem;">Spin THR Lebaran</h1>
+      <p class="page-subtitle">Atur nominal & budget, lalu bagikan link ke keponakan!</p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card" style="width:100%;">
+
+      <!-- Nama Pemberi THR -->
+      <div style="margin-bottom:1.5rem;">
+        <label class="label" for="nama-pemberi">
+          🎁 Nama Kamu (Pemberi THR)
+          <span style="font-weight:400; color:#888; font-size:0.8rem;"> (opsional)</span>
+        </label>
+        <p style="font-size:0.8rem; color:#777; margin-bottom:0.75rem;">
+          Akan ditampilkan di halaman spin keponakan. Contoh: "Om Budi", "Tante Sari"
+        </p>
+        <input
+          type="text"
+          id="nama-pemberi"
+          class="input-field"
+          placeholder="Contoh: Om Budi, Tante Sari..."
+          maxlength="40"
+        />
+      </div>
+
+      <hr class="divider" />
+
+      <!-- Nominal Section -->
+      <div style="margin-bottom:1.5rem;">
+        <label class="label">
+          💰 Nominal yang Tersedia
+          <span style="font-weight:400; color:#888; font-size:0.8rem;"> (opsional)</span>
+        </label>
+        <p style="font-size:0.8rem; color:#777; margin-bottom:0.75rem;">
+          Kosongkan agar nominal acak. Bisa tambah lebih dari satu pilihan.
+        </p>
+
+        <div style="display:flex; gap:0.5rem; margin-bottom:0.75rem;">
+          <input
+            type="text"
+            id="nominal-input"
+            class="input-field"
+            placeholder="Contoh: 50.000"
+            inputmode="numeric"
+            style="flex:1;"
+          />
+          <button id="add-nominal" class="btn-gold" style="width:auto; padding:0.75rem 1rem; flex-shrink:0;">
+            + Tambah
+          </button>
+        </div>
+
+        <!-- Quick picks -->
+        <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.75rem;">
+          <button class="quick-pick" data-value="5000">Rp 5rb</button>
+          <button class="quick-pick" data-value="10000">Rp 10rb</button>
+          <button class="quick-pick" data-value="20000">Rp 20rb</button>
+          <button class="quick-pick" data-value="50000">Rp 50rb</button>
+          <button class="quick-pick" data-value="100000">Rp 100rb</button>
+          <button class="quick-pick" data-value="200000">Rp 200rb</button>
+          <button class="quick-pick" data-value="500000">Rp 500rb</button>
+        </div>
+
+        <!-- Tags -->
+        <div id="tags-container" style="display:flex; flex-wrap:wrap; gap:0.5rem; min-height:36px;"></div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- Max Budget Section -->
+      <div style="margin-bottom:1.75rem;">
+        <label class="label" for="max-budget">
+          🎯 Max Budget Total
+          <span style="font-weight:400; color:#888; font-size:0.8rem;"> (opsional)</span>
+        </label>
+        <p style="font-size:0.8rem; color:#777; margin-bottom:0.75rem;">
+          Kosongkan jika tidak ada batas budget.
+        </p>
+        <input
+          type="text"
+          id="max-budget"
+          class="input-field"
+          placeholder="Contoh: 500.000"
+          inputmode="numeric"
+        />
+        <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:0.6rem;">
+          <button class="budget-pick" data-value="100000">Rp 100rb</button>
+          <button class="budget-pick" data-value="250000">Rp 250rb</button>
+          <button class="budget-pick" data-value="500000">Rp 500rb</button>
+          <button class="budget-pick" data-value="1000000">Rp 1jt</button>
+        </div>
+      </div>
+
+      <!-- Generate Button -->
+      <button id="generate-btn" class="btn-gold" style="font-size:1.1rem; padding:1rem 2rem;">
+        🔗 Generate Link
+      </button>
+    </div>
+
+    <!-- Result Card -->
+    <div id="result-card" class="card" style="width:100%; margin-top:1.25rem; display:none;">
+      <p style="font-size:0.875rem; font-weight:600; color:var(--green-mid); margin-bottom:0.5rem;">✅ Link berhasil dibuat!</p>
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <input
+          id="link-output"
+          type="text"
+          readonly
+          class="input-field"
+          style="font-size:0.78rem; color:#555; flex:1; cursor:text;"
+        />
+        <button id="copy-btn" class="btn-gold" style="width:auto; padding:0.75rem 1rem; flex-shrink:0; white-space:nowrap;">
+          📋 Copy
+        </button>
+      </div>
+      <a id="open-link" href="#" target="_blank" class="btn-outline" style="margin-top:0.75rem; width:100%; display:flex;">
+        🎰 Coba Spin
+      </a>
+    </div>
+
+    <!-- Footer -->
+    <p style="margin-top:2rem; font-size:0.75rem; color:rgba(255,255,255,0.4); text-align:center;">
+      Selamat Hari Raya Idul Fitri 🌙⭐
+    </p>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">✅ Link berhasil disalin!</div>
+
+  <style>
+    .quick-pick {
+      background: rgba(26,92,56,0.1);
+      border: 1.5px solid rgba(26,92,56,0.3);
+      color: var(--green-mid);
+      padding: 0.3rem 0.7rem;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Poppins', sans-serif;
+    }
+    .quick-pick:hover { background: rgba(26,92,56,0.2); transform: scale(1.05); }
+    .budget-pick {
+      background: rgba(232,133,61,0.1);
+      border: 1.5px solid rgba(232,133,61,0.3);
+      color: var(--orange);
+      padding: 0.3rem 0.7rem;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Poppins', sans-serif;
+    }
+    .budget-pick:hover { background: rgba(232,133,61,0.2); transform: scale(1.05); }
+    .budget-pick.selected { background: rgba(232,133,61,0.3); border-color: var(--orange); font-weight: 700; }
+  </style>
+
+  <script>
+    const amounts: number[] = [];
+
+    const namaPemberiInput = document.getElementById('nama-pemberi') as HTMLInputElement;
+    const nominalInput     = document.getElementById('nominal-input') as HTMLInputElement;
+    const addBtn           = document.getElementById('add-nominal') as HTMLButtonElement;
+    const tagsContainer    = document.getElementById('tags-container') as HTMLDivElement;
+    const maxBudgetInput   = document.getElementById('max-budget') as HTMLInputElement;
+    const generateBtn      = document.getElementById('generate-btn') as HTMLButtonElement;
+    const resultCard       = document.getElementById('result-card') as HTMLDivElement;
+    const linkOutput       = document.getElementById('link-output') as HTMLInputElement;
+    const copyBtn          = document.getElementById('copy-btn') as HTMLButtonElement;
+    const openLink         = document.getElementById('open-link') as HTMLAnchorElement;
+    const toast            = document.getElementById('toast') as HTMLDivElement;
+
+    // ── CURRENCY INPUT FORMATTER ──────────────────────────────────────────────
+    function formatThousands(raw: string): string {
+      const digits = raw.replace(/\D/g, '');
+      if (!digits) return '';
+      return parseInt(digits, 10).toLocaleString('id-ID');
+    }
+
+    function parseThousands(formatted: string): number {
+      return parseInt(formatted.replace(/\D/g, ''), 10) || 0;
+    }
+
+    function attachCurrencyFormatter(input: HTMLInputElement) {
+      input.addEventListener('input', () => {
+        const pos = input.selectionStart ?? input.value.length;
+        const raw = input.value;
+        const formatted = formatThousands(raw);
+        input.value = formatted;
+        // Restore cursor: count non-digit chars added before cursor
+        const digitsBeforeCursor = raw.slice(0, pos).replace(/\D/g, '').length;
+        let newPos = 0, counted = 0;
+        for (let i = 0; i < formatted.length; i++) {
+          if (/\d/.test(formatted[i])) counted++;
+          if (counted === digitsBeforeCursor) { newPos = i + 1; break; }
+        }
+        input.setSelectionRange(newPos, newPos);
+      });
+      input.addEventListener('keydown', (e: KeyboardEvent) => {
+        // Allow: backspace, delete, arrows, tab, home, end
+        if (['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Home','End'].includes(e.key)) return;
+        // Block non-numeric
+        if (!/^\d$/.test(e.key) && !e.metaKey && !e.ctrlKey) e.preventDefault();
+      });
+    }
+
+    attachCurrencyFormatter(nominalInput);
+    attachCurrencyFormatter(maxBudgetInput);
+
+    function formatRupiah(n: number): string {
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(n);
+    }
+
+    function renderTags() {
+      tagsContainer.innerHTML = '';
+      if (amounts.length === 0) {
+        tagsContainer.innerHTML = '<span style="font-size:0.8rem;color:#aaa;font-style:italic;">Belum ada nominal — akan acak</span>';
+        return;
+      }
+      amounts.forEach((amount, i) => {
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.innerHTML = `${formatRupiah(amount)} <button class="tag-remove" data-index="${i}" title="Hapus">✕</button>`;
+        tagsContainer.appendChild(tag);
+      });
+      tagsContainer.querySelectorAll('.tag-remove').forEach(btn => {
+        btn.addEventListener('click', () => {
+          amounts.splice(parseInt((btn as HTMLButtonElement).dataset.index || '0'), 1);
+          renderTags();
+        });
+      });
+    }
+
+    function addNominal(value?: number) {
+      const val = value !== undefined ? value : parseThousands(nominalInput.value);
+      if (!val || val < 1000) {
+        if (value === undefined) {
+          nominalInput.focus();
+          nominalInput.style.borderColor = '#e74c3c';
+          nominalInput.style.boxShadow = '0 0 0 3px rgba(231,76,60,0.15)';
+          setTimeout(() => { nominalInput.style.borderColor = ''; nominalInput.style.boxShadow = ''; }, 1500);
+        }
+        return;
+      }
+      if (!amounts.includes(val)) { amounts.push(val); amounts.sort((a, b) => a - b); renderTags(); }
+      if (value === undefined) { nominalInput.value = ''; nominalInput.focus(); }
+    }
+
+    renderTags();
+    addBtn.addEventListener('click', () => addNominal());
+    nominalInput.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter') addNominal(); });
+    document.querySelectorAll<HTMLButtonElement>('.quick-pick').forEach(btn => {
+      btn.addEventListener('click', () => addNominal(parseInt(btn.dataset.value || '0')));
+    });
+    document.querySelectorAll<HTMLButtonElement>('.budget-pick').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = parseInt(btn.dataset.value || '0', 10);
+        maxBudgetInput.value = val.toLocaleString('id-ID');
+        document.querySelectorAll('.budget-pick').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+    });
+
+    function encodeConfig(pemberi: string, amts: number[], max: number | null): string {
+      const obj: Record<string, unknown> = {};
+      if (pemberi.trim()) obj.p = pemberi.trim();
+      if (amts.length > 0) obj.a = amts;
+      if (max && max > 0) obj.m = max;
+      const json = JSON.stringify(obj);
+      return btoa(encodeURIComponent(json).replace(/%([0-9A-F]{2})/g, (_, p1) =>
+        String.fromCharCode(parseInt(p1, 16))
+      ));
+    }
+
+    generateBtn.addEventListener('click', () => {
+      const pemberi = namaPemberiInput.value.trim();
+      const maxVal  = parseThousands(maxBudgetInput.value);
+      const encoded = encodeConfig(pemberi, amounts, maxVal > 0 ? maxVal : null);
+      const url     = `${window.location.origin}/spin?c=${encoded}`;
+      linkOutput.value = url;
+      openLink.href    = url;
+      resultCard.style.display = 'block';
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    function showToast(msg: string) {
+      toast.textContent = msg; toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(linkOutput.value);
+        showToast('✅ Link berhasil disalin!');
+      } catch {
+        linkOutput.select(); document.execCommand('copy');
+        showToast('✅ Link berhasil disalin!');
+      }
+    });
+  </script>
+</Layout>

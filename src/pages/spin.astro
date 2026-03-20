@@ -1,0 +1,1184 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Spin THR Lebaran! 🎰" description="Spin untuk dapat THR Lebaran kamu!">
+
+  <!-- Result popup overlay -->
+  <div id="result-overlay" style="
+    position:fixed; inset:0; z-index:210;
+    display:none; flex-direction:column; align-items:center; justify-content:center;
+    padding:2rem; text-align:center;
+    backdrop-filter:blur(6px);
+  ">
+    <!-- bg layer -->
+    <div id="result-overlay-bg" style="position:absolute;inset:0;"></div>
+    <div style="position:relative;z-index:1; width:100%; max-width:380px;">
+      <div id="result-overlay-card" style="
+        border-radius:24px; padding:2rem 1.5rem; border:2px solid;
+      ">
+        <div id="result-overlay-emoji" style="font-size:3.5rem; margin-bottom:0.5rem; line-height:1;"></div>
+        <h2 id="result-overlay-title" style="font-size:1.4rem; font-weight:700; margin-bottom:0.4rem; font-family:'Amiri',serif;"></h2>
+        <p id="result-overlay-amount" style="font-size:2.2rem; font-weight:700; font-family:'Amiri',serif; margin-bottom:0.3rem;"></p>
+        <p id="result-overlay-msg" style="font-size:0.9rem; opacity:0.8; margin-bottom:1.5rem;"></p>
+        <button id="next-spin-btn" style="
+          width:100%; padding:0.9rem 1.5rem; border-radius:14px;
+          font-size:1rem; font-weight:700; letter-spacing:0.02em;
+          cursor:pointer; border:none; transition:all 0.2s;
+          font-family:'Poppins',sans-serif;
+        ">👥 Giliran Berikutnya</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Name input overlay -->
+  <div id="name-overlay" style="
+    position:fixed; inset:0; z-index:200;
+    background:linear-gradient(160deg, #0d2a1a 0%, #1a1000 50%, #0a1f10 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:2rem; text-align:center;
+  ">
+    <div style="font-size:3.5rem; filter:drop-shadow(0 0 18px rgba(212,175,55,0.6)); margin-bottom:0.75rem;">🌙</div>
+    <h1 class="page-title" style="margin-bottom:0.5rem; font-size:1.9rem;">Selamat Lebaran!</h1>
+    <p id="overlay-subtitle" class="page-subtitle" style="margin-bottom:2rem; font-size:1rem;"></p>
+
+    <div style="width:100%; max-width:360px;">
+      <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--gold); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.6rem;">Siapa namamu? 👋</label>
+      <input
+        id="recipient-input"
+        type="text"
+        placeholder="Tulis namamu di sini..."
+        autocomplete="off"
+        style="
+          width:100%; box-sizing:border-box;
+          background:rgba(255,255,255,0.07); border:1.5px solid rgba(212,175,55,0.35);
+          border-radius:14px; color:#fff; font-size:1.1rem;
+          padding:0.85rem 1.1rem; outline:none; margin-bottom:1rem;
+          font-family:'Poppins',sans-serif; transition:border-color 0.2s;
+          text-align:center;
+        "
+      />
+      <button id="start-btn" class="btn-gold" style="width:100%; font-size:1.05rem; padding:0.9rem 1.5rem;">
+        Mulai Spin! 🎰
+      </button>
+    </div>
+  </div>
+
+  <div class="container" style="justify-content:center; padding-top:1.5rem; padding-bottom:3rem;">
+
+    <!-- Header -->
+    <div style="text-align:center; margin-bottom:1.5rem;">
+      <div style="font-size:2.5rem; line-height:1; filter:drop-shadow(0 0 10px rgba(212,175,55,0.5));">🌙</div>
+      <h1 class="page-title" style="margin-top:0.4rem;">Selamat Lebaran!</h1>
+      <p class="page-subtitle" id="subtitle">Spin untuk tahu THR kamu berapa 🎉</p>
+    </div>
+
+    <!-- Budget indicator -->
+    <div id="budget-bar" style="display:none; width:100%; margin-bottom:1rem;">
+      <div class="card" style="padding:1rem 1.25rem; display:flex; align-items:center; gap:0.75rem;">
+        <span style="font-size:1.2rem;">🎯</span>
+        <div style="flex:1;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <span style="font-size:0.8rem; font-weight:600; color:var(--green-mid);">Budget Tersisa</span>
+            <span id="budget-remaining-text" style="font-size:0.85rem; font-weight:700; color:var(--green-mid);"></span>
+          </div>
+          <div style="background:#e0e0e0; border-radius:50px; height:8px; overflow:hidden;">
+            <div id="budget-progress" style="height:100%; border-radius:50px; background:linear-gradient(90deg,var(--gold-dark),var(--gold)); transition:width 0.5s ease; width:100%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slot Machine Card -->
+    <div class="card" style="width:100%; text-align:center; padding:2rem 1.5rem;">
+
+      <!-- BGM toggle -->
+      <button id="bgm-btn" style="
+        position:absolute; top:1rem; right:1rem;
+        background:rgba(212,175,55,0.15); border:1px solid rgba(212,175,55,0.3);
+        color:var(--gold); border-radius:50%; width:36px; height:36px;
+        font-size:1rem; cursor:pointer; transition:all 0.2s; display:flex;
+        align-items:center; justify-content:center; flex-shrink:0;
+      " title="Toggle musik">🔇</button>
+
+      <!-- Machine frame -->
+      <div id="machine" style="
+        position:relative;
+        background: linear-gradient(145deg, #1a1000, #2d1f00, #1a1000);
+        border: 3px solid var(--gold);
+        border-radius: 20px;
+        padding: 2rem 1.5rem 1.5rem;
+        margin-bottom:1.5rem;
+        box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 0 0 1px rgba(212,175,55,0.2);
+        animation: pulse-glow 3s ease-in-out infinite;
+      ">
+        <!-- Badge -->
+        <div style="
+          position:absolute; top:-1.5rem; left:50%; transform:translateX(-50%);
+          background:linear-gradient(135deg,var(--gold-dark),var(--gold));
+          color:#1a1000; font-weight:700; font-size:0.7rem;
+          letter-spacing:0.1em; padding:0.3rem 1.2rem;
+          border-radius:50px; white-space:nowrap;
+        ">✨ SPIN THR ✨</div>
+
+        <!-- Nama display -->
+        <p id="nama-display" style="
+          color:rgba(212,175,55,0.5); font-size:0.7rem;
+          letter-spacing:0.12em; text-transform:uppercase;
+          margin-bottom:0.2rem; min-height:1rem;
+        "></p>
+
+        <p style="color:rgba(212,175,55,0.6); font-size:0.75rem; letter-spacing:0.15em; margin-bottom:0.75rem; text-transform:uppercase;">Total THR Kamu</p>
+
+        <!-- Number display -->
+        <div style="position:relative; overflow:hidden; height:90px; display:flex; align-items:center; justify-content:center;">
+          <div id="number-display" style="
+            font-family:'Amiri',serif; font-size:3rem; font-weight:700;
+            color:var(--gold); letter-spacing:0.05em;
+            text-shadow: 0 0 20px rgba(212,175,55,0.8); line-height:1;
+          ">Rp ???</div>
+          <div style="
+            position:absolute; inset:0;
+            background:linear-gradient(180deg, rgba(0,0,0,0.55) 0%, transparent 35%, transparent 65%, rgba(0,0,0,0.55) 100%);
+            pointer-events:none;
+          "></div>
+        </div>
+
+        <!-- Machine message -->
+        <p id="machine-msg" style="font-size:0.8rem; margin-top:0.75rem; min-height:1.3rem; transition:all 0.3s; font-weight:600; letter-spacing:0.01em;"></p>
+      </div>
+
+      <!-- Result message -->
+      <div id="result-msg" style="display:none; margin-bottom:1.25rem;">
+        <div style="
+          background:linear-gradient(135deg, rgba(26,92,56,0.15), rgba(212,175,55,0.1));
+          border:1.5px solid rgba(212,175,55,0.3); border-radius:16px; padding:1rem;
+        ">
+          <p style="font-size:1rem; font-weight:600; color:var(--green-mid);">🎊 Selamat!</p>
+          <p id="result-text" style="font-size:0.9rem; color:#444; margin-top:0.25rem;"></p>
+        </div>
+      </div>
+
+      <!-- Spin Button -->
+      <button id="spin-btn" class="btn-gold" style="font-size:1.15rem; padding:1rem 2rem; letter-spacing:0.02em;">
+        🎰 SPIN!
+      </button>
+
+      <!-- Budget depleted -->
+      <div id="budget-depleted" style="display:none; margin-top:1rem;">
+        <div style="
+          background:rgba(231,76,60,0.1); border:1.5px solid rgba(231,76,60,0.3);
+          border-radius:16px; padding:1rem; text-align:center;
+        ">
+          <p style="font-size:1.5rem;">😢</p>
+          <p style="font-weight:600; color:#c0392b; margin-top:0.25rem;">Budget Habis!</p>
+          <p style="font-size:0.85rem; color:#777; margin-top:0.25rem;">THR sudah habis ya, maaf...</p>
+        </div>
+      </div>
+
+      <!-- Back link -->
+      <a href="/" style="
+        display:block; margin-top:1.25rem; font-size:0.8rem;
+        color:rgba(255,255,255,0.45); text-decoration:none;
+        text-align:center; transition:color 0.2s;
+      " onmouseover="this.style.color='rgba(255,255,255,0.8)'" onmouseout="this.style.color='rgba(255,255,255,0.45)'">
+        ← Buat spin baru
+      </a>
+    </div>
+
+    <!-- History -->
+    <div id="history-section" style="display:none; width:100%; margin-top:1.25rem;">
+      <div class="card" style="padding:1.25rem;">
+        <h3 style="font-size:0.9rem; font-weight:600; color:var(--green-mid); margin-bottom:0.75rem;">📋 Riwayat Spin</h3>
+        <div id="history-list" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        <div id="history-total" style="
+          display:none; margin-top:0.85rem; padding-top:0.75rem;
+          border-top:1px solid rgba(212,175,55,0.2);
+          display:flex; justify-content:space-between; align-items:center;
+        ">
+          <span style="font-size:0.82rem; color:#999; font-weight:600;">💸 Total Pengeluaran</span>
+          <span id="history-total-amount" style="font-weight:700; color:var(--gold); font-size:1rem;"></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div id="confetti-container" style="pointer-events:none; position:fixed; inset:0; overflow:hidden; z-index:999;"></div>
+
+  <style>
+    #number-display.spinning {
+      animation: spin-blur 0.12s linear infinite;
+    }
+    #number-display.revealed {
+      animation: bounce-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    #number-display.prank-high {
+      color: #ff6b35 !important;
+      text-shadow: 0 0 35px rgba(255,107,53,0.95) !important;
+      animation: shake 0.12s linear infinite !important;
+    }
+    #number-display.prank-low {
+      color: #ff3f3f !important;
+      text-shadow: 0 0 30px rgba(255,63,63,0.9) !important;
+      animation: shiver 0.2s ease-in-out 3 !important;
+    }
+    #number-display.almost-stop {
+      animation: wobble 0.45s ease-in-out !important;
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0) scale(1.05); }
+      25%      { transform: translateX(-4px) scale(1.05); }
+      75%      { transform: translateX(4px) scale(1.05); }
+    }
+    @keyframes shiver {
+      0%,100% { transform: scale(1); }
+      33%     { transform: scale(0.97) translateY(2px); }
+      66%     { transform: scale(1.03) translateY(-2px); }
+    }
+    @keyframes wobble {
+      0%   { transform: scale(1); }
+      25%  { transform: scale(1.1) rotate(-1deg); }
+      50%  { transform: scale(0.95) rotate(1deg); }
+      75%  { transform: scale(1.06) rotate(-0.5deg); }
+      100% { transform: scale(1); }
+    }
+    #machine-msg.msg-spin  { color: rgba(212,175,55,0.7) !important; }
+    #machine-msg.msg-hype  { color: #ff8c42 !important; }
+    #machine-msg.msg-ohno  { color: #ff4444 !important; }
+    #machine-msg.msg-hope  { color: #f0d060 !important; }
+    #machine-msg.msg-lock  { color: #a8f0c8 !important; }
+    #machine-msg.msg-almost { color: #f0d060 !important; }
+    #result-overlay { animation: overlay-fade-in 0.5s ease forwards; }
+    @keyframes overlay-fade-in {
+      from { opacity:0; } to { opacity:1; }
+    }
+    #result-overlay-card { animation: card-pop 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+    @keyframes card-pop {
+      from { transform:scale(0.7) translateY(30px); opacity:0; }
+      to   { transform:scale(1) translateY(0); opacity:1; }
+    }
+    #next-spin-btn:hover { transform:scale(1.03); filter:brightness(1.1); }
+  </style>
+
+  <script>
+    // ── DECODE CONFIG ─────────────────────────────────────────────────────────
+    function decodeConfig(encoded: string): { p?: string; a?: number[]; m?: number } {
+      try {
+        const json = decodeURIComponent(
+          Array.from(atob(encoded)).map(c => '%' + c.charCodeAt(0).toString(16).padStart(2,'0')).join('')
+        );
+        return JSON.parse(json);
+      } catch { return {}; }
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const encoded = urlParams.get('c') || '';
+    const cfg = encoded ? decodeConfig(encoded) : {};
+
+    const giverName: string        = cfg.p || '';
+    let recipientName: string       = '';
+    const configAmounts: number[]  = (cfg.a || []).filter((n: number) => n > 0);
+    const maxBudget: number | null = cfg.m && cfg.m > 0 ? cfg.m : null;
+
+    const budgetKey = `thr_spent_${encoded || 'default'}`;
+
+    // ── ELEMENTS ──────────────────────────────────────────────────────────────
+    const spinBtn             = document.getElementById('spin-btn') as HTMLButtonElement;
+    const numberDisplay       = document.getElementById('number-display') as HTMLDivElement;
+    const machineMsg          = document.getElementById('machine-msg') as HTMLParagraphElement;
+    const namaDisplay         = document.getElementById('nama-display') as HTMLParagraphElement;
+    const subtitleEl          = document.getElementById('subtitle') as HTMLParagraphElement;
+    const resultMsg           = document.getElementById('result-msg') as HTMLDivElement;
+    const resultText          = document.getElementById('result-text') as HTMLParagraphElement;
+    const budgetBar           = document.getElementById('budget-bar') as HTMLDivElement;
+    const budgetRemainingText = document.getElementById('budget-remaining-text') as HTMLSpanElement;
+    const budgetProgress      = document.getElementById('budget-progress') as HTMLDivElement;
+    const budgetDepleted      = document.getElementById('budget-depleted') as HTMLDivElement;
+    const historySection      = document.getElementById('history-section') as HTMLDivElement;
+    const historyList         = document.getElementById('history-list') as HTMLDivElement;
+    const historyTotal        = document.getElementById('history-total') as HTMLDivElement;
+    const historyTotalAmount  = document.getElementById('history-total-amount') as HTMLSpanElement;
+    const toast               = document.getElementById('toast') as HTMLDivElement;
+    const bgmBtn              = document.getElementById('bgm-btn') as HTMLButtonElement;
+    const resultOverlay       = document.getElementById('result-overlay') as HTMLDivElement;
+    const resultOverlayBg     = document.getElementById('result-overlay-bg') as HTMLDivElement;
+    const resultOverlayCard   = document.getElementById('result-overlay-card') as HTMLDivElement;
+    const resultOverlayEmoji  = document.getElementById('result-overlay-emoji') as HTMLDivElement;
+    const resultOverlayTitle  = document.getElementById('result-overlay-title') as HTMLHeadingElement;
+    const resultOverlayAmount = document.getElementById('result-overlay-amount') as HTMLParagraphElement;
+    const resultOverlayMsg    = document.getElementById('result-overlay-msg') as HTMLParagraphElement;
+    const nextSpinBtn         = document.getElementById('next-spin-btn') as HTMLButtonElement;
+
+    // ── NAME OVERLAY LOGIC ────────────────────────────────────────────────────
+    const nameOverlay     = document.getElementById('name-overlay') as HTMLDivElement;
+    const overlaySubtitle = document.getElementById('overlay-subtitle') as HTMLParagraphElement;
+    const recipientInput  = document.getElementById('recipient-input') as HTMLInputElement;
+    const startBtn        = document.getElementById('start-btn') as HTMLButtonElement;
+
+    overlaySubtitle.textContent = giverName
+      ? `Kamu dapat THR dari ${giverName}! 🎁`
+      : 'Kamu dapat THR Lebaran! 🎁';
+
+    recipientInput.addEventListener('focus', () => {
+      recipientInput.style.borderColor = 'rgba(212,175,55,0.8)';
+    });
+    recipientInput.addEventListener('blur', () => {
+      recipientInput.style.borderColor = 'rgba(212,175,55,0.35)';
+    });
+
+    function confirmName() {
+      const name = recipientInput.value.trim();
+      if (!name) {
+        recipientInput.style.borderColor = 'rgba(231,76,60,0.8)';
+        recipientInput.focus();
+        return;
+      }
+      recipientName = name;
+
+      subtitleEl.textContent = giverName
+        ? `THR dari ${giverName} 🎁`
+        : 'Spin untuk tahu THR kamu 🎉';
+      namaDisplay.textContent = `Untuk: ${recipientName}`;
+      document.title = `THR untuk ${recipientName} 🎰`;
+
+      nameOverlay.style.transition = 'opacity 0.4s ease';
+      nameOverlay.style.opacity = '0';
+      setTimeout(() => { nameOverlay.style.display = 'none'; }, 420);
+
+      playClick();
+    }
+
+    startBtn.addEventListener('click', confirmName);
+    recipientInput.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'Enter') confirmName();
+    });
+
+    // ── UTILS ─────────────────────────────────────────────────────────────────
+    function formatRupiah(n: number): string {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency', currency: 'IDR', minimumFractionDigits: 0
+      }).format(n);
+    }
+    function sleep(ms: number) { return new Promise<void>(r => setTimeout(r, ms)); }
+
+    // ── BUDGET ────────────────────────────────────────────────────────────────
+    function getSpent(): number { return parseFloat(localStorage.getItem(budgetKey) || '0'); }
+    function addSpent(n: number) { localStorage.setItem(budgetKey, (getSpent() + n).toString()); }
+
+    function getHistory(): {a: number; n: string}[] {
+      try { return JSON.parse(localStorage.getItem(budgetKey + '_h') || '[]'); }
+      catch { return []; }
+    }
+    function addHistory(amount: number, name: string) {
+      const h = getHistory(); h.unshift({ a: amount, n: name });
+      localStorage.setItem(budgetKey + '_h', JSON.stringify(h.slice(0, 20)));
+    }
+
+    function getRemaining(): number | null {
+      if (maxBudget === null) return null;
+      return Math.max(0, maxBudget - getSpent());
+    }
+
+    function getPool(): number[] {
+      if (configAmounts.length > 0) return configAmounts;
+      const p: number[] = [];
+      for (let v = 10000; v <= 500000; v += 10000) p.push(v);
+      return p;
+    }
+
+    function getPossible(): number[] {
+      const rem = getRemaining();
+      const pool = getPool();
+      return rem === null ? pool : pool.filter(a => a <= rem);
+    }
+
+    function pickAmount(): number {
+      const p = getPossible();
+      return p.length ? p[Math.floor(Math.random() * p.length)] : 0;
+    }
+
+    function isBudgetDepleted(): boolean { return getPossible().length === 0; }
+
+    function updateBudgetUI() {
+      if (maxBudget === null) return;
+      budgetBar.style.display = 'block';
+      const rem = getRemaining()!;
+      budgetRemainingText.textContent = formatRupiah(rem);
+      const pct = Math.max(0, Math.min(100, (rem / maxBudget) * 100));
+      budgetProgress.style.width = pct + '%';
+      if (pct > 50) budgetProgress.style.background = 'linear-gradient(90deg,var(--gold-dark),var(--gold))';
+      else if (pct > 20) budgetProgress.style.background = 'linear-gradient(90deg,#e67e22,#f39c12)';
+      else budgetProgress.style.background = 'linear-gradient(90deg,#c0392b,#e74c3c)';
+    }
+
+    function renderHistory() {
+      const h = getHistory();
+      if (!h.length) return;
+      historySection.style.display = 'block';
+      historyList.innerHTML = '';
+      h.forEach((entry, i) => {
+        const spinNum = h.length - i;
+        const el = document.createElement('div');
+        el.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;background:rgba(26,92,56,0.08);border-radius:10px;gap:0.5rem;';
+        const label = entry.n
+          ? `<span style="font-size:0.8rem;color:#777;">Spin ke-${spinNum}</span><span style="font-size:0.82rem;color:#aaa;font-style:italic;flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${entry.n}</span>`
+          : `<span style="font-size:0.8rem;color:#777;">Spin ke-${spinNum}</span><span style="flex:1;"></span>`;
+        el.innerHTML = `${label}<span style="font-weight:600;color:var(--green-mid);font-size:0.9rem;flex-shrink:0;">${formatRupiah(entry.a)}</span>`;
+        historyList.appendChild(el);
+      });
+      // Total
+      const total = h.reduce((sum, e) => sum + e.a, 0);
+      historyTotalAmount.textContent = formatRupiah(total);
+      historyTotal.style.display = 'flex';
+    }
+
+    function showToast(msg: string) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // ── CONFETTI ──────────────────────────────────────────────────────────────
+    function launchConfetti() {
+      const container = document.getElementById('confetti-container')!;
+      const colors = ['#D4AF37','#f0d060','#1a5c38','#e8853d','#ffffff','#ff6b6b','#a8f0c8','#ffcf40'];
+      for (let i = 0; i < 90; i++) {
+        setTimeout(() => {
+          const p = document.createElement('div');
+          p.className = 'confetti-piece';
+          p.style.cssText = `left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};width:${5+Math.random()*10}px;height:${5+Math.random()*10}px;border-radius:${Math.random()>0.5?'50%':'2px'};animation-duration:${1.8+Math.random()*2.8}s;animation-delay:${Math.random()*0.8}s;`;
+          container.appendChild(p);
+          setTimeout(() => p.remove(), 5500);
+        }, i * 12);
+      }
+    }
+
+    // ── WEB AUDIO ENGINE ──────────────────────────────────────────────────────
+    let audioCtx: AudioContext | null = null;
+    let bgmPlaying = false;
+    let bgmNodes: AudioNode[] = [];
+    let bgmScheduled = false;
+
+    function getAudioCtx(): AudioContext {
+      if (!audioCtx) audioCtx = new AudioContext();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    // Generic beep helper
+    function playTone(
+      freq: number, duration: number, type: OscillatorType = 'sine',
+      gainVal = 0.18, startDelay = 0, fadeOut = true
+    ) {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + startDelay);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime + startDelay);
+        if (fadeOut) gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startDelay + duration);
+        osc.start(ctx.currentTime + startDelay);
+        osc.stop(ctx.currentTime + startDelay + duration + 0.01);
+      } catch (_) {}
+    }
+
+    // Tick sound — rapid clicking during spin
+    function playTick() {
+      try {
+        const ctx = getAudioCtx();
+        const buf = ctx.createBuffer(1, ctx.sampleRate * 0.04, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.015));
+        }
+        const src = ctx.createBufferSource();
+        const gain = ctx.createGain();
+        src.buffer = buf; gain.gain.value = 0.12;
+        src.connect(gain); gain.connect(ctx.destination);
+        src.start();
+      } catch (_) {}
+    }
+
+    // Slot reel spin sound (white noise + lowpass sweep)
+    let spinNoise: AudioBufferSourceNode | null = null;
+    let spinGain: GainNode | null = null;
+
+    function startSpinSound() {
+      try {
+        const ctx = getAudioCtx();
+        const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+        spinNoise = ctx.createBufferSource();
+        spinNoise.buffer = buf;
+        spinNoise.loop = true;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(800, ctx.currentTime);
+        filter.Q.value = 0.8;
+
+        spinGain = ctx.createGain();
+        spinGain.gain.setValueAtTime(0, ctx.currentTime);
+        spinGain.gain.linearRampToValueAtTime(0.07, ctx.currentTime + 0.3);
+
+        spinNoise.connect(filter);
+        filter.connect(spinGain);
+        spinGain.connect(ctx.destination);
+        spinNoise.start();
+      } catch (_) {}
+    }
+
+    function stopSpinSound(fadeMs = 400) {
+      try {
+        if (spinGain && audioCtx) {
+          spinGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + fadeMs / 1000);
+        }
+        setTimeout(() => {
+          try { spinNoise?.stop(); } catch (_) {}
+          spinNoise = null; spinGain = null;
+        }, fadeMs + 50);
+      } catch (_) {}
+    }
+
+    // PRANK HIGH — rising glissando
+    function playPrankHigh() {
+      // Rising arp
+      [523, 659, 784, 1047, 1319].forEach((f, i) => {
+        playTone(f, 0.25, 'sawtooth', 0.12, i * 0.08);
+      });
+      // Big impact hit after arp
+      playTone(80, 0.5, 'sine', 0.3, 0.45);
+      playTone(200, 0.3, 'square', 0.08, 0.45);
+    }
+
+    // PRANK DROP — descending crash + sad wah
+    function playPrankDrop() {
+      // Descending sweep
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(600, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.6);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.75);
+      } catch (_) {}
+      // Sad trombone wah (3 descending notes)
+      [440, 370, 311].forEach((f, i) => {
+        playTone(f, 0.35, 'sawtooth', 0.1, 0.3 + i * 0.22);
+      });
+    }
+
+    // CLIMB — ascending staccato blips
+    function playClimbBlip(step: number) {
+      const freqs = [262, 294, 330, 349, 392, 440, 494, 523];
+      const f = freqs[Math.min(step, freqs.length - 1)];
+      playTone(f, 0.12, 'triangle', 0.14);
+    }
+
+    // ALMOST — tense heartbeat
+    function playHeartbeat() {
+      playTone(55, 0.12, 'sine', 0.25);
+      playTone(55, 0.10, 'sine', 0.22, 0.18);
+    }
+
+    // REVEAL WIN — fanfare
+    function playWinFanfare() {
+      // Chord + melody
+      const melody  = [523, 659, 784, 1047, 784, 1047, 1319];
+      const harmony = [392, 494, 587,  784, 587,  784,  988];
+      melody.forEach((f, i) => {
+        playTone(f, 0.25, 'triangle', 0.15, i * 0.1);
+        playTone(harmony[i], 0.25, 'sine', 0.08, i * 0.1);
+      });
+      // Bass hit
+      playTone(65, 0.5, 'sine', 0.3, 0);
+    }
+
+    // Button click sfx
+    function playClick() {
+      playTone(880, 0.06, 'square', 0.08);
+      playTone(1100, 0.04, 'square', 0.05, 0.04);
+    }
+
+    // SAD MUSIC — minor descending, slow, melancholic
+    function playSadMusic() {
+      try {
+        const ctx = getAudioCtx();
+        // Minor chord: A minor (A C E) + descending melody
+        const minorChord = [220, 261.63, 329.63];
+        minorChord.forEach(f => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.connect(g); g.connect(ctx.destination);
+          osc.type = 'triangle';
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.06, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 3.5);
+          osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 3.6);
+        });
+        // Descending melody: A G F E D C
+        const sadMelody = [440, 392, 349.23, 329.63, 293.66, 261.63, 220];
+        sadMelody.forEach((f, i) => {
+          playTone(f, 0.5, 'sine', 0.1, i * 0.38);
+        });
+        // Slow sad bass pulse
+        [0, 1.2, 2.4].forEach(t => {
+          playTone(110, 0.6, 'sine', 0.18, t);
+        });
+        // Sad trombone ending
+        setTimeout(() => {
+          [349.23, 329.63, 293.66, 261.63].forEach((f, i) => {
+            playTone(f, 0.4, 'sawtooth', 0.09, i * 0.35);
+          });
+        }, 2600);
+      } catch (_) {}
+    }
+
+    // HYPE MUSIC — major, fast, festive explosion
+    function playHypeMusic() {
+      try {
+        const ctx = getAudioCtx();
+        // Big major chord: C E G C (high)
+        [261.63, 329.63, 392, 523.25].forEach(f => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.connect(g); g.connect(ctx.destination);
+          osc.type = 'sawtooth';
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.07, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 2.5);
+          osc.start(); osc.stop(ctx.currentTime + 2.6);
+        });
+        // Rapid ascending arpeggio
+        const hypeArp = [261.63, 329.63, 392, 523.25, 659.25, 784, 1046.5, 1318.5];
+        hypeArp.forEach((f, i) => {
+          playTone(f, 0.18, 'triangle', 0.13, i * 0.07);
+        });
+        // Drum-like kicks
+        [0, 0.18, 0.36, 0.54].forEach(t => {
+          playTone(80, 0.15, 'sine', 0.35, t);
+        });
+        // High stabs
+        [0.6, 0.75, 0.9, 1.05, 1.2, 1.35].forEach((t, i) => {
+          const f = [523.25, 659.25, 784, 1046.5][i % 4];
+          playTone(f, 0.12, 'square', 0.06, t);
+        });
+        // Final big hit
+        playTone(130.81, 0.8, 'sine', 0.4, 1.5);
+        [523.25, 659.25, 783.99].forEach(f => {
+          playTone(f, 0.6, 'triangle', 0.12, 1.5);
+        });
+      } catch (_) {}
+    }
+
+    // ── BACKGROUND MUSIC (synthesized Lebaran vibe) ───────────────────────────
+    // Simple festive arpeggio loop using Web Audio
+
+    const BGM_TEMPO  = 140; // bpm
+    const BGM_BEAT   = 60 / BGM_TEMPO; // seconds per beat
+    // Pentatonic scale in C: C D E G A
+    const PENTA = [261.63, 293.66, 329.63, 392.00, 440.00,
+                   523.25, 587.33, 659.25, 783.99, 880.00];
+    // Bass notes
+    const BASS  = [65.41, 73.42, 82.41, 98.00, 110.00];
+
+    let bgmTimeoutId: ReturnType<typeof setTimeout> | null = null;
+    let bgmEnabled = true;
+
+    function scheduleBGMBar(startTime: number) {
+      if (!bgmEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const barDur = BGM_BEAT * 8; // 8 beats per bar
+
+        // Hi-hat pattern on every beat
+        for (let b = 0; b < 8; b++) {
+          const t = startTime + b * BGM_BEAT;
+          const buf = ctx.createBuffer(1, ctx.sampleRate * 0.05, ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.01));
+          const src = ctx.createBufferSource();
+          const g   = ctx.createGain();
+          src.buffer = buf; g.gain.value = b % 2 === 0 ? 0.06 : 0.03;
+          src.connect(g); g.connect(ctx.destination);
+          src.start(t);
+        }
+
+        // Bass kick on beats 1 & 5
+        [0, 4].forEach(b => {
+          const t = startTime + b * BGM_BEAT;
+          const osc = ctx.createOscillator();
+          const g   = ctx.createGain();
+          osc.connect(g); g.connect(ctx.destination);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(120, t);
+          osc.frequency.exponentialRampToValueAtTime(40, t + 0.25);
+          g.gain.setValueAtTime(0.28, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+          osc.start(t); osc.stop(t + 0.35);
+        });
+
+        // Bass line (alternating pattern)
+        [0, 2, 4, 6].forEach((b, idx) => {
+          const t = startTime + b * BGM_BEAT;
+          const f = BASS[idx % BASS.length];
+          const osc = ctx.createOscillator();
+          const g   = ctx.createGain();
+          osc.connect(g); g.connect(ctx.destination);
+          osc.type = 'triangle';
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.1, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + BGM_BEAT * 1.8);
+          osc.start(t); osc.stop(t + BGM_BEAT * 2);
+        });
+
+        // Melody arpeggio (16th notes, 2 per beat)
+        const arpPattern = [0, 2, 4, 5, 7, 5, 4, 2, 0, 4, 7, 9, 7, 5, 4, 2];
+        arpPattern.forEach((idx, i) => {
+          const t = startTime + i * (BGM_BEAT / 2);
+          const f = PENTA[idx % PENTA.length];
+          const osc = ctx.createOscillator();
+          const g   = ctx.createGain();
+          const filt = ctx.createBiquadFilter();
+          filt.type = 'lowpass'; filt.frequency.value = 2000;
+          osc.connect(filt); filt.connect(g); g.connect(ctx.destination);
+          osc.type = 'triangle';
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.07, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + BGM_BEAT * 0.45);
+          osc.start(t); osc.stop(t + BGM_BEAT * 0.5);
+        });
+
+        // Schedule next bar
+        bgmTimeoutId = setTimeout(() => scheduleBGMBar(startTime + barDur), (barDur - 0.1) * 1000);
+      } catch (_) {}
+    }
+
+    function startBGM() {
+      if (bgmScheduled) return;
+      bgmEnabled = true; bgmScheduled = true;
+      try {
+        const ctx = getAudioCtx();
+        scheduleBGMBar(ctx.currentTime + 0.1);
+        bgmBtn.textContent = '🔊';
+        bgmBtn.style.background = 'rgba(212,175,55,0.3)';
+      } catch (_) {}
+    }
+
+    function stopBGM() {
+      bgmEnabled = false; bgmScheduled = false;
+      if (bgmTimeoutId) { clearTimeout(bgmTimeoutId); bgmTimeoutId = null; }
+      bgmBtn.textContent = '🔇';
+      bgmBtn.style.background = 'rgba(212,175,55,0.15)';
+    }
+
+    bgmBtn.addEventListener('click', () => {
+      playClick();
+      if (bgmEnabled) stopBGM(); else startBGM();
+    });
+
+    // ── DISPLAY HELPERS ───────────────────────────────────────────────────────
+    function setDisplay(value: number, classes: string[] = []) {
+      numberDisplay.className = '';
+      classes.forEach(c => numberDisplay.classList.add(c));
+      // reset inline color so CSS classes take over
+      numberDisplay.style.color = '';
+      numberDisplay.style.textShadow = '';
+      numberDisplay.textContent = formatRupiah(value);
+    }
+
+    function resetDisplayStyle() {
+      numberDisplay.className = '';
+      numberDisplay.style.color = 'var(--gold)';
+      numberDisplay.style.textShadow = '0 0 20px rgba(212,175,55,0.8)';
+    }
+
+    function setMsg(text: string, cls = '') {
+      machineMsg.className = '';
+      if (cls) machineMsg.classList.add(cls);
+      machineMsg.textContent = text;
+    }
+
+    // ── PRANK HELPERS ─────────────────────────────────────────────────────────
+    function pickPrankHigh(final: number): number {
+      const pool = getPool();
+      const higher = pool.filter(v => v > final);
+      if (!higher.length) return final;
+      const bigCandidates = higher.filter(v => v >= final * 1.5);
+      const src = bigCandidates.length ? bigCandidates : higher;
+      return src[Math.floor(Math.random() * src.length)];
+    }
+
+    function pickPrankLow(final: number): number {
+      const pool = getPool();
+      const lower = pool.filter(v => v < final);
+      if (!lower.length) return pool[0];
+      // pick from bottom third for maximum drama
+      const bottom = lower.slice(0, Math.max(1, Math.ceil(lower.length / 3)));
+      return bottom[Math.floor(Math.random() * bottom.length)];
+    }
+
+    // ── MAIN SPIN ANIMATION ───────────────────────────────────────────────────
+    // Total duration: random between 10000ms–30000ms
+    // Phases (proportional to totalDuration):
+    //   P1  fast blur       25%
+    //   P2  prank high      18%
+    //   P3  tease pause      8%
+    //   P4  drop scramble   10%
+    //   P4b low pause        8%
+    //   P5  climb back      16%
+    //   P6  almost wobble   10%
+    //   P7  lock             5%
+
+    let isSpinning = false;
+    let tickInterval: ReturnType<typeof setInterval> | null = null;
+
+    function startTickLoop(intervalMs: number) {
+      if (tickInterval) clearInterval(tickInterval);
+      tickInterval = setInterval(playTick, intervalMs);
+    }
+    function stopTickLoop() {
+      if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
+    }
+
+    async function animateSpin(finalAmount: number): Promise<void> {
+      isSpinning = true;
+      spinBtn.disabled = true;
+      resultMsg.style.display = 'none';
+      resetDisplayStyle();
+
+      // Random total duration 10–30 seconds
+      const totalMs = 10000 + Math.random() * 20000;
+
+      // Proportional phase durations
+      const P1 = Math.round(totalMs * 0.22); // fast blur
+      const P2 = Math.round(totalMs * 0.17); // approach prank high
+      const P3 = Math.round(totalMs * 0.10); // lock on prank high (tease)
+      const P4 = Math.round(totalMs * 0.09); // drop scramble
+      const P5 = Math.round(totalMs * 0.09); // lock on prank low
+      const P6 = Math.round(totalMs * 0.18); // climb back
+      const P7 = Math.round(totalMs * 0.10); // almost wobble
+      // P8 = lock (immediate)
+
+      const pool = getPool();
+      const prankHigh = pickPrankHigh(finalAmount);
+      const prankLow  = pickPrankLow(finalAmount);
+      const doFullPrank = prankHigh > finalAmount;
+
+      // ── P1: FAST BLUR ─────────────────────────────────────────────────────
+      setMsg('🎰 Sedang berputar...', 'msg-spin');
+      numberDisplay.classList.add('spinning');
+      startSpinSound();
+      startTickLoop(55);
+
+      await new Promise<void>(resolve => {
+        const end = performance.now() + P1;
+        let last = 0;
+        function p1(now: number) {
+          if (now < end) {
+            const prog = (now - (end - P1)) / P1;
+            const interval = 40 + prog * 100; // 40ms → 140ms
+            if (now - last > interval) {
+              last = now;
+              const rnd = pool[Math.floor(Math.random() * pool.length)];
+              numberDisplay.textContent = formatRupiah(rnd);
+            }
+            requestAnimationFrame(p1);
+          } else resolve();
+        }
+        requestAnimationFrame(p1);
+      });
+
+      stopTickLoop();
+
+      if (doFullPrank) {
+        // ── P2: APPROACH PRANK HIGH ─────────────────────────────────────────
+        numberDisplay.classList.remove('spinning');
+        setMsg('📈 Naik terus...', 'msg-hope');
+        startTickLoop(120);
+
+        const stepsToHigh = Math.max(4, Math.min(8, Math.floor(pool.filter(v => v <= prankHigh).length * 0.6)));
+        const approachPool = pool.filter(v => v <= prankHigh).slice(-stepsToHigh);
+        const stepDelay = P2 / approachPool.length;
+        for (let i = 0; i < approachPool.length; i++) {
+          resetDisplayStyle();
+          numberDisplay.textContent = formatRupiah(approachPool[i]);
+          playClimbBlip(Math.floor((i / approachPool.length) * 7));
+          await sleep(stepDelay * (0.7 + i * 0.05)); // slow down as it approaches
+        }
+        stopTickLoop();
+
+        // ── P3: LOCK ON PRANK HIGH (TEASE) ──────────────────────────────────
+        setDisplay(prankHigh, ['prank-high']);
+        setMsg('😱 WAH GILA TINGGI BANGET!!!', 'msg-hype');
+        playPrankHigh();
+        stopSpinSound(200);
+        await sleep(P3);
+
+        // ── P4: DROP SCRAMBLE ────────────────────────────────────────────────
+        setMsg('😨 Eh… tunggu dulu…', 'msg-ohno');
+        playTick(); playTick();
+        await sleep(250);
+
+        numberDisplay.classList.add('spinning');
+        startSpinSound();
+        startTickLoop(35);
+
+        await new Promise<void>(resolve => {
+          const end = performance.now() + P4;
+          let last = 0;
+          function pDrop(now: number) {
+            if (now < end) {
+              if (now - last > 35) {
+                last = now;
+                const rnd = pool[Math.floor(Math.random() * pool.length)];
+                numberDisplay.textContent = formatRupiah(rnd);
+              }
+              requestAnimationFrame(pDrop);
+            } else resolve();
+          }
+          requestAnimationFrame(pDrop);
+        });
+
+        stopTickLoop();
+        stopSpinSound(300);
+        numberDisplay.classList.remove('spinning');
+
+        // ── P5: LOCK ON PRANK LOW ────────────────────────────────────────────
+        setDisplay(prankLow, ['prank-low']);
+        setMsg('😭 ADUH TURUN DRASTIS!!!', 'msg-ohno');
+        playPrankDrop();
+        await sleep(P5);
+
+        // ── P6: CLIMB BACK ───────────────────────────────────────────────────
+        setMsg('🙏 Semoga naik lagi ya…', 'msg-hope');
+        await sleep(200);
+        startTickLoop(150);
+
+        const climbPool = pool.filter(v => v >= prankLow && v <= finalAmount);
+        const maxSteps  = Math.min(climbPool.length, 9);
+        const step      = Math.max(1, Math.floor(climbPool.length / maxSteps));
+        const climbDelay = (P6 - 200) / Math.ceil(climbPool.length / step);
+
+        let climbStep = 0;
+        for (let i = 0; i < climbPool.length; i += step) {
+          const val = climbPool[Math.min(i, climbPool.length - 1)];
+          resetDisplayStyle();
+          numberDisplay.textContent = formatRupiah(val);
+          playClimbBlip(climbStep++);
+          await sleep(climbDelay);
+        }
+        stopTickLoop();
+
+      } else {
+        // No prank possible — just graceful slowdown
+        numberDisplay.classList.remove('spinning');
+        stopSpinSound(500);
+        setMsg('📈 Hampir selesai...', 'msg-spin');
+
+        const lastN = Math.min(pool.length, 7);
+        const slowPool = pool.slice(-lastN);
+        const slowDelay = (P2 + P3 + P4 + P5 + P6) / slowPool.length;
+        startTickLoop(180);
+        for (let i = 0; i < slowPool.length; i++) {
+          resetDisplayStyle();
+          numberDisplay.textContent = formatRupiah(slowPool[i]);
+          playClimbBlip(Math.floor((i / slowPool.length) * 7));
+          await sleep(slowDelay * (0.8 + i * 0.05));
+        }
+        stopTickLoop();
+      }
+
+      // ── P7: ALMOST WOBBLE ─────────────────────────────────────────────────
+      const nearFinal = pool.filter(v => Math.abs(v - finalAmount) / Math.max(finalAmount, 1) < 0.35 && v !== finalAmount);
+      const wobbleCount = Math.min(3, nearFinal.length);
+      if (wobbleCount > 0) {
+        const wobbleDelay = P7 / (wobbleCount + 1);
+        for (let i = 0; i < wobbleCount; i++) {
+          const wv = nearFinal[Math.floor(Math.random() * nearFinal.length)];
+          setDisplay(wv, ['almost-stop']);
+          setMsg('⏳ Hampir… hampir…', 'msg-almost');
+          playHeartbeat();
+          await sleep(wobbleDelay);
+        }
+      }
+
+      // ── P8: LOCK ──────────────────────────────────────────────────────────
+      setMsg('', '');
+      resetDisplayStyle();
+      numberDisplay.textContent = formatRupiah(finalAmount);
+      numberDisplay.classList.add('revealed');
+      playWinFanfare();
+
+      isSpinning = false;
+    }
+
+    // ── RESULT OVERLAY HELPERS ────────────────────────────────────────────────
+    function getAmountTier(amount: number): 'sad' | 'mid' | 'hype' {
+      const pool = getPool();
+      const sorted = [...pool].sort((a, b) => a - b);
+      const p30 = sorted[Math.floor(sorted.length * 0.30)];
+      const p70 = sorted[Math.floor(sorted.length * 0.70)];
+      if (amount <= p30) return 'sad';
+      if (amount >= p70) return 'hype';
+      return 'mid';
+    }
+
+    function showResultOverlay(amount: number, recipient: string, depleted: boolean) {
+      const tier = getAmountTier(amount);
+      const giverStr = giverName ? ` dari ${giverName}` : '';
+
+      // Style based on tier
+      if (tier === 'sad') {
+        resultOverlayBg.style.background = 'linear-gradient(160deg, rgba(20,0,0,0.93) 0%, rgba(60,20,20,0.95) 100%)';
+        resultOverlayCard.style.background = 'linear-gradient(135deg, rgba(80,20,20,0.9), rgba(40,10,10,0.95))';
+        resultOverlayCard.style.borderColor = 'rgba(180,60,60,0.5)';
+        resultOverlayEmoji.textContent = '😢';
+        resultOverlayTitle.style.color = '#e88';
+        resultOverlayTitle.textContent = recipient ? `${recipient}…` : 'Yah…';
+        resultOverlayAmount.style.color = '#e88';
+        resultOverlayMsg.style.color = 'rgba(255,200,200,0.75)';
+        resultOverlayMsg.textContent = `Dapat THR${giverStr} segini dulu ya… semoga tahun depan lebih banyak 🙏`;
+        nextSpinBtn.style.background = 'linear-gradient(135deg, #8b2020, #c0392b)';
+        nextSpinBtn.style.color = '#fff';
+        playSadMusic();
+      } else if (tier === 'hype') {
+        resultOverlayBg.style.background = 'linear-gradient(160deg, rgba(0,20,10,0.93) 0%, rgba(10,40,20,0.95) 100%)';
+        resultOverlayCard.style.background = 'linear-gradient(135deg, rgba(26,92,56,0.9), rgba(10,40,20,0.95))';
+        resultOverlayCard.style.borderColor = 'rgba(212,175,55,0.7)';
+        resultOverlayEmoji.textContent = '🤑';
+        resultOverlayTitle.style.color = 'var(--gold)';
+        resultOverlayTitle.textContent = recipient ? `WOOOO ${recipient}!!!` : 'LUAR BIASA!!!';
+        resultOverlayAmount.style.color = 'var(--gold)';
+        resultOverlayMsg.style.color = 'rgba(255,240,180,0.85)';
+        resultOverlayMsg.textContent = `Kamu dapat THR${giverStr} yang GEDE BANGET! Selamat! 🎊🎉`;
+        nextSpinBtn.style.background = 'linear-gradient(135deg, var(--gold-dark), var(--gold))';
+        nextSpinBtn.style.color = '#1a1000';
+        playHypeMusic();
+        launchConfetti();
+      } else {
+        resultOverlayBg.style.background = 'linear-gradient(160deg, rgba(0,15,30,0.93) 0%, rgba(10,30,50,0.95) 100%)';
+        resultOverlayCard.style.background = 'linear-gradient(135deg, rgba(20,60,100,0.9), rgba(10,30,60,0.95))';
+        resultOverlayCard.style.borderColor = 'rgba(100,180,255,0.4)';
+        resultOverlayEmoji.textContent = '🎁';
+        resultOverlayTitle.style.color = '#7df';
+        resultOverlayTitle.textContent = recipient ? `Selamat, ${recipient}!` : 'Selamat!';
+        resultOverlayAmount.style.color = '#7df';
+        resultOverlayMsg.style.color = 'rgba(180,230,255,0.8)';
+        resultOverlayMsg.textContent = `Kamu dapat THR${giverStr}! Semoga berkah ya 🌙`;
+        nextSpinBtn.style.background = 'linear-gradient(135deg, #1565c0, #1e88e5)';
+        nextSpinBtn.style.color = '#fff';
+      }
+
+      resultOverlayAmount.textContent = formatRupiah(amount);
+
+      if (depleted) {
+        nextSpinBtn.textContent = '✅ Selesai — Budget Habis';
+        nextSpinBtn.disabled = true;
+        nextSpinBtn.style.opacity = '0.6';
+        nextSpinBtn.style.cursor = 'default';
+      } else {
+        nextSpinBtn.textContent = '👥 Giliran Berikutnya';
+        nextSpinBtn.disabled = false;
+        nextSpinBtn.style.opacity = '1';
+        nextSpinBtn.style.cursor = 'pointer';
+      }
+
+      // Force re-trigger card animation
+      resultOverlayCard.style.animation = 'none';
+      resultOverlay.style.display = 'flex';
+      requestAnimationFrame(() => {
+        resultOverlayCard.style.animation = '';
+      });
+    }
+
+    nextSpinBtn.addEventListener('click', () => {
+      if (nextSpinBtn.disabled) return;
+      playClick();
+      // Hide result overlay
+      resultOverlay.style.transition = 'opacity 0.3s ease';
+      resultOverlay.style.opacity = '0';
+      setTimeout(() => {
+        resultOverlay.style.display = 'none';
+        resultOverlay.style.opacity = '1';
+        resultOverlay.style.transition = '';
+      }, 320);
+
+      // Reset machine & show name overlay
+      recipientName = '';
+      recipientInput.value = '';
+      recipientInput.style.borderColor = 'rgba(212,175,55,0.35)';
+      namaDisplay.textContent = '';
+      subtitleEl.textContent = giverName ? `THR dari ${giverName} 🎁` : 'Spin untuk tahu THR kamu 🎉';
+      document.title = 'Spin THR Lebaran! 🎰';
+      numberDisplay.textContent = 'Rp ???';
+      numberDisplay.className = '';
+      numberDisplay.style.color = 'var(--gold)';
+      numberDisplay.style.textShadow = '0 0 20px rgba(212,175,55,0.8)';
+      machineMsg.textContent = '';
+      resultMsg.style.display = 'none';
+      spinBtn.disabled = false;
+
+      setTimeout(() => {
+        nameOverlay.style.transition = 'none';
+        nameOverlay.style.opacity = '1';
+        nameOverlay.style.display = 'flex';
+        setTimeout(() => recipientInput.focus(), 50);
+      }, 350);
+    });
+
+    // ── MAIN HANDLER ──────────────────────────────────────────────────────────
+    async function doSpin() {
+      if (isSpinning) return;
+      playClick();
+      if (!bgmEnabled) startBGM();
+
+      const amount = pickAmount();
+      if (!amount) { showToast('Budget habis!'); return; }
+
+      await animateSpin(amount);
+
+      addSpent(amount);
+      addHistory(amount, recipientName);
+      updateBudgetUI();
+      renderHistory();
+
+      // Brief result on main page first (already visible in machine)
+      const recipientStr = recipientName || '';
+      const giverStr = giverName ? ` dari ${giverName}` : '';
+      resultText.textContent = recipientStr
+        ? `Selamat ${recipientStr}! Kamu mendapat THR${giverStr} sebesar ${formatRupiah(amount)} 🎉`
+        : `Selamat! Kamu mendapat THR${giverStr} sebesar ${formatRupiah(amount)} 🎉`;
+      resultMsg.style.display = 'block';
+
+      // After short delay, show the result overlay popup
+      setTimeout(() => {
+        showResultOverlay(amount, recipientStr, isBudgetDepleted());
+        if (isBudgetDepleted()) {
+          spinBtn.style.display = 'none';
+          budgetDepleted.style.display = 'block';
+        }
+      }, 1400);
+    }
+
+    spinBtn.addEventListener('click', doSpin);
+
+    // Init
+    updateBudgetUI();
+    renderHistory();
+    if (isBudgetDepleted()) {
+      spinBtn.style.display = 'none';
+      budgetDepleted.style.display = 'block';
+    }
+  </script>
+</Layout>
